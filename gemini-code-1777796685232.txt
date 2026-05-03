@@ -1,0 +1,159 @@
+import React, { useState, useEffect } from 'react';
+import { Calculator, AlertTriangle, TrendingUp, DollarSign, Percent, ShieldCheck } from 'lucide-react';
+
+const TradingRiskCalculator = () => {
+  const [capital, setCapital] = useState(10000);
+  const [riskPercent, setRiskPercent] = useState(1);
+  const [entryPrice, setEntryPrice] = useState(65000);
+  const [stopLoss, setStopLoss] = useState(63000);
+  const [takeProfit, setTakeProfit] = useState(70000);
+
+  // Calculations
+  const riskAmount = (capital * (riskPercent / 100)).toFixed(2);
+  const priceStopDiff = Math.abs(entryPrice - stopLoss);
+  const priceTPDiff = Math.abs(takeProfit - entryPrice);
+  
+  const positionSize = priceStopDiff !== 0 ? (riskAmount / priceStopDiff).toFixed(6) : 0;
+  const positionValue = (positionSize * entryPrice).toFixed(2);
+  const leverageNeeded = (positionValue / capital).toFixed(2);
+  const rrRatio = priceStopDiff !== 0 ? (priceTPDiff / priceStopDiff).toFixed(2) : 0;
+
+  return (
+    <div className="flex flex-col w-full max-w-4xl mx-auto bg-slate-900 text-slate-100 p-6 rounded-2xl shadow-2xl font-sans">
+      <div className="flex items-center gap-3 mb-8 border-b border-slate-700 pb-4">
+        <Calculator className="text-blue-400 w-8 h-8" />
+        <h1 className="text-2xl font-bold tracking-tight">Trading Risk & Position Calculator</h1>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {/* Input Section */}
+        <div className="space-y-6">
+          <div className="bg-slate-800 p-5 rounded-xl border border-slate-700">
+            <h2 className="text-sm font-semibold text-blue-400 uppercase mb-4 flex items-center gap-2">
+              <DollarSign size={16} /> Капитал и Риск
+            </h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Общ Капитал ($)</label>
+                <input 
+                  type="number" 
+                  value={capital} 
+                  onChange={(e) => setCapital(Number(e.target.value))}
+                  className="w-full bg-slate-950 border border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Риск на сделка (%)</label>
+                <input 
+                  type="number" 
+                  value={riskPercent} 
+                  onChange={(e) => setRiskPercent(Number(e.target.value))}
+                  className="w-full bg-slate-950 border border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-slate-800 p-5 rounded-xl border border-slate-700">
+            <h2 className="text-sm font-semibold text-green-400 uppercase mb-4 flex items-center gap-2">
+              <TrendingUp size={16} /> Параметри на Сделката
+            </h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Входна Цена</label>
+                <input 
+                  type="number" 
+                  value={entryPrice} 
+                  onChange={(e) => setEntryPrice(Number(e.target.value))}
+                  className="w-full bg-slate-950 border border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-green-500 outline-none transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Stop Loss</label>
+                <input 
+                  type="number" 
+                  value={stopLoss} 
+                  onChange={(e) => setStopLoss(Number(e.target.value))}
+                  className="w-full bg-slate-950 border border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-red-500 outline-none transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Take Profit</label>
+                <input 
+                  type="number" 
+                  value={takeProfit} 
+                  onChange={(e) => setTakeProfit(Number(e.target.value))}
+                  className="w-full bg-slate-950 border border-slate-600 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Section */}
+        <div className="space-y-4">
+          <div className="bg-blue-600 bg-opacity-10 border border-blue-500 rounded-xl p-6 relative overflow-hidden">
+            <div className="relative z-10">
+              <p className="text-blue-400 text-xs font-bold uppercase mb-1">Размер на позицията (Units)</p>
+              <p className="text-4xl font-black text-white mb-2 tracking-tight">{positionSize}</p>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-slate-400">Стойност на позицията:</span>
+                <span className="font-mono font-bold">${positionValue}</span>
+              </div>
+            </div>
+            <div className="absolute top-[-20px] right-[-20px] opacity-10">
+              <ShieldCheck size={120} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
+              <p className="text-slate-400 text-[10px] uppercase font-bold mb-1">Риск в пари</p>
+              <p className="text-xl font-bold text-red-400">${riskAmount}</p>
+            </div>
+            <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
+              <p className="text-slate-400 text-[10px] uppercase font-bold mb-1">Леверидж (Required)</p>
+              <p className="text-xl font-bold text-orange-400">{leverageNeeded}x</p>
+            </div>
+          </div>
+
+          <div className="bg-slate-800 p-5 rounded-xl border border-slate-700">
+            <div className="flex justify-between items-end mb-4">
+              <div>
+                <p className="text-slate-400 text-xs uppercase font-bold">Risk/Reward Ratio</p>
+                <p className={`text-3xl font-black ${rrRatio >= 2 ? 'text-green-500' : 'text-yellow-500'}`}>
+                  1 : {rrRatio}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-slate-400 text-[10px] uppercase font-bold">Потенциална Печалба</p>
+                <p className="text-xl font-bold text-green-400">+${(riskAmount * rrRatio).toFixed(2)}</p>
+              </div>
+            </div>
+            
+            {/* Visual R/R Bar */}
+            <div className="w-full h-3 bg-slate-950 rounded-full flex overflow-hidden border border-slate-700">
+              <div className="h-full bg-red-500" style={{ width: '25%' }}></div>
+              <div className="h-full bg-green-500" style={{ width: `${Math.min(rrRatio * 25, 75)}%` }}></div>
+            </div>
+          </div>
+
+          {rrRatio < 1.5 && (
+            <div className="bg-red-900 bg-opacity-20 border border-red-800 p-3 rounded-lg flex items-center gap-3">
+              <AlertTriangle className="text-red-500" size={20} />
+              <p className="text-xs text-red-200 font-medium">Внимание: Лошо съотношение Риск/Печалба. Търсете сделки с поне 1:2 R/R.</p>
+            </div>
+          )}
+        </div>
+      </div>
+      
+      <div className="mt-8 text-center">
+        <p className="text-slate-500 text-[10px]">
+          Винаги тествайте стратегиите си. Този калкулатор е само за информационни цели.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default TradingRiskCalculator;
